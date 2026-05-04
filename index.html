@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventory Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f4ff;
+      --surface: #ffffff;
+      --border: #dde3f5;
+      --accent: #2563eb;
+      --accent-soft: #eff4ff;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --shadow: 0 4px 24px rgba(37,99,235,.08);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 28px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(37,99,235,.3);
+    }
+    header .icon { font-size: 2rem; }
+    header h1 {
+      font-family: 'Clash Display', 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -.3px;
+    }
+    header p { font-size: .85rem; opacity: .8; margin-top: 2px; }
+
+    /* ── Main layout ── */
+    .container {
+      max-width: 900px;
+      margin: 36px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Add Item Form ── */
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 120px auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media(max-width: 640px) { .add-form { grid-template-columns: 1fr 1fr; } }
+
+    .form-group label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .92rem;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+    .btn-add {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s, transform .15s;
+      height: 42px;
+    }
+    .btn-add:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .btn-add:active { transform: scale(.97); }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .stat {
+      background: var(--accent-soft);
+      border: 1px solid #c7d7fe;
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .stat .val {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat .lbl { font-size: .78rem; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+    thead tr {
+      background: var(--accent-soft);
+    }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: .73rem;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: #f8faff; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Category badge */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .badge-electronics { background: #dbeafe; color: #1d4ed8; }
+    .badge-clothing    { background: #fce7f3; color: #9d174d; }
+    .badge-food        { background: #dcfce7; color: #15803d; }
+    .badge-furniture   { background: #fef3c7; color: #92400e; }
+    .badge-other       { background: #f3f4f6; color: #374151; }
+
+    /* Quantity cell — double-click to edit */
+    .qty-cell {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 700;
+      color: var(--text);
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-cell .hint {
+      font-size: .68rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .qty-cell:hover .hint { color: var(--accent); }
+
+    /* Inline qty input (shown on double-click) */
+    .qty-input {
+      width: 80px;
+      padding: 6px 10px;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 700;
+      outline: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      animation: popIn .15s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(.9); opacity:0; }
+      to   { transform: scale(1);  opacity:1; }
+    }
+
+    /* Delete button */
+    .btn-del {
+      background: #fee2e2;
+      border: none;
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-del:hover { background: #fca5a5; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 48px 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .empty .big { font-size: 3rem; margin-bottom: 10px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--text);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 600;
+      display: none;
+      animation: slideUp .25s ease;
+      z-index: 999;
+      max-width: 300px;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(10px); opacity:0; }
+      to   { transform: translateY(0);    opacity:1; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="icon">📦</span>
+  <div>
+    <h1>Inventory Management System</h1>
+    <p>Add items below. Double-click a quantity to edit it.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="val" id="stat-items">0</div>
+      <div class="lbl">Total Items</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="stat-qty">0</div>
+      <div class="lbl">Total Units</div>
+    </div>
+    <div class="stat">
+      <div class="val" id="stat-low">0</div>
+      <div class="lbl">Low Stock (≤5)</div>
+    </div>
+  </div>
+
+  <!-- Add Item Form -->
+  <div class="card">
+    <div class="card-title">➕ Add New Item</div>
+    <div class="add-form">
+      <div class="form-group">
+        <label>Item Name</label>
+        <input type="text" id="item-name" placeholder="e.g. Laptop"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="item-cat">
+          <option value="electronics">Electronics</option>
+          <option value="clothing">Clothing</option>
+          <option value="food">Food</option>
+          <option value="furniture">Furniture</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="item-qty" placeholder="0" min="0"/>
+      </div>
+      <button class="btn-add" onclick="addItem()">+ Add Item</button>
+    </div>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="card">
+    <div class="card-title">📋 Inventory List</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Name</th>
+            <th>Category</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-body">
+          <!-- Rows injected here -->
+        </tbody>
+      </table>
+      <div class="empty" id="empty-state">
+        <div class="big">📭</div>
+        No items in inventory yet. Add one above!
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  /**
+   * Inventory array — each item is an object:
+   * { id, name, category, qty }
+   */
+  let inventory = [];
+  let nextId = 1;
+
+  /**
+   * Adds a new item to the inventory array and re-renders the table.
+   */
+  function addItem() {
+    const name  = document.getElementById('item-name').value.trim();
+    const cat   = document.getElementById('item-cat').value;
+    const qty   = parseInt(document.getElementById('item-qty').value);
+
+    // Validation
+    if (!name) { showToast('⚠️ Please enter an item name.'); return; }
+    if (isNaN(qty) || qty < 0) { showToast('⚠️ Please enter a valid quantity.'); return; }
+
+    // Create new item object
+    const item = { id: nextId++, name, category: cat, qty };
+    inventory.push(item);
+
+    showToast(`✅ "${name}" added to inventory!`);
+    clearForm();
+    renderTable();
+  }
+
+  /**
+   * Renders the full inventory table from the inventory array.
+   */
+  function renderTable() {
+    const tbody = document.getElementById('inventory-body');
+    const empty = document.getElementById('empty-state');
+
+    tbody.innerHTML = '';
+
+    if (inventory.length === 0) {
+      empty.style.display = 'block';
+      updateStats();
+      return;
+    }
+    empty.style.display = 'none';
+
+    inventory.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      tr.id = `row-${item.id}`;
+
+      const status = item.qty === 0
+        ? '<span style="color:#ef4444;font-weight:700;">Out of Stock</span>'
+        : item.qty <= 5
+          ? '<span style="color:#f59e0b;font-weight:700;">Low Stock</span>'
+          : '<span style="color:#16a34a;font-weight:700;">In Stock</span>';
+
+      tr.innerHTML = `
+        <td style="color:var(--muted);font-size:.8rem;">${index + 1}</td>
+        <td style="font-weight:600;">${escapeHtml(item.name)}</td>
+        <td><span class="badge badge-${item.category}">${cap(item.category)}</span></td>
+        <td>
+          <span class="qty-cell" id="qty-display-${item.id}" ondblclick="startEditQty(${item.id})">
+            ${item.qty}
+            <span class="hint">✏️</span>
+          </span>
+        </td>
+        <td>${status}</td>
+        <td><button class="btn-del" onclick="deleteItem(${item.id})">🗑 Delete</button></td>`;
+
+      tbody.appendChild(tr);
+    });
+
+    updateStats();
+  }
+
+  /**
+   * Replaces the quantity cell with an input field for inline editing.
+   * Triggered by double-clicking the quantity cell.
+   * @param {number} id - item id
+   */
+  function startEditQty(id) {
+    const item = inventory.find(i => i.id === id);
+    if (!item) return;
+
+    const cell = document.getElementById(`qty-display-${id}`);
+
+    // Replace span with input
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.value = item.qty;
+    input.className = 'qty-input';
+
+    // Save on Enter or blur
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') input.blur();
+      if (e.key === 'Escape') { renderTable(); } // cancel edit
+    });
+    input.addEventListener('blur', () => saveQty(id, input.value));
+
+    cell.replaceWith(input);
+    input.focus();
+    input.select();
+  }
+
+  /**
+   * Saves the edited quantity back to the inventory array and re-renders.
+   * @param {number} id - item id
+   * @param {string} val - new quantity string
+   */
+  function saveQty(id, val) {
+    const newQty = parseInt(val);
+    if (isNaN(newQty) || newQty < 0) {
+      showToast('⚠️ Invalid quantity. Changes not saved.');
+      renderTable();
+      return;
+    }
+    const item = inventory.find(i => i.id === id);
+    if (item) {
+      item.qty = newQty;
+      showToast(`✅ Quantity updated to ${newQty} for "${item.name}"`);
+    }
+    renderTable();
+  }
+
+  /**
+   * Deletes an item from the inventory array.
+   * @param {number} id - item id
+   */
+  function deleteItem(id) {
+    const item = inventory.find(i => i.id === id);
+    inventory = inventory.filter(i => i.id !== id);
+    if (item) showToast(`🗑 "${item.name}" removed from inventory.`);
+    renderTable();
+  }
+
+  /** Updates the stats cards above the table. */
+  function updateStats() {
+    document.getElementById('stat-items').textContent = inventory.length;
+    document.getElementById('stat-qty').textContent   = inventory.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('stat-low').textContent   = inventory.filter(i => i.qty <= 5).length;
+  }
+
+  /** Resets the add-item form fields. */
+  function clearForm() {
+    document.getElementById('item-name').value = '';
+    document.getElementById('item-qty').value  = '';
+  }
+
+  /** Capitalizes first letter of a string. */
+  function cap(str) { return str.charAt(0).toUpperCase() + str.slice(1); }
+
+  /** Prevents XSS in user-supplied item names. */
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /** Shows a temporary toast message. */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+
+  // Initial render
+  renderTable();
+</script>
+</body>
+</html>
